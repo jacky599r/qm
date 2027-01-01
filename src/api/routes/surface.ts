@@ -51,6 +51,7 @@ import {
   thinkingLevelsFor,
   fastModeModelIds,
 } from "../../model/pi-models.ts";
+import { isCustomModelId } from "../../model/custom-providers.ts";
 import { builtInModelCatalog, selectableCatalog, selectableModelCatalog } from "../../model/model-catalog.ts";
 import { errMessage, reportFailureAs } from "../../util/errors.ts";
 import { matchesSearchTerms, searchTerms } from "../../sessions/entry-search.ts";
@@ -1514,7 +1515,8 @@ async function getSurfaceConfig(ctx: ApiCtx): Promise<void> {
         providerStatus.openai ||
         providerStatus.openrouter ||
         providerStatus.modelIds?.size ||
-        deps.companySubscriptionAuth,
+        deps.companySubscriptionAuth ||
+        isCustomModelId(resolvedBase),
       ),
     }),
     externalSlackParticipants: externalSlackParticipants === true,
