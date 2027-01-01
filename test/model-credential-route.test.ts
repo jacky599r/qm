@@ -511,6 +511,35 @@ test("surface-config reports whether any model provider is configured", async ()
   }
 });
 
+test("surface-config treats a registered custom base model as configured", async () => {
+  const srv = start();
+  try {
+    const put = await fetch(`${srv.base}/v1/admin/custom-providers/local-ollama`, {
+      method: "PUT",
+      headers: ADMIN,
+      body: JSON.stringify({
+        name: "Local Ollama",
+        protocol: "ollama",
+        baseUrl: "http://127.0.0.1:11434",
+        models: [{ id: "qwen3:0.6b", name: "Qwen" }],
+        validate: false,
+      }),
+    });
+    assert.equal(put.status, 200);
+    const base = await fetch(`${srv.base}/v1/admin/scopes/org:default-org/base-model`, {
+      method: "PUT",
+      headers: ADMIN,
+      body: JSON.stringify({ modelId: "custom/local-ollama/qwen3:0.6b" }),
+    });
+    assert.equal(base.status, 200);
+    const surface = await fetch(`${srv.base}/v1/surface-config`);
+    assert.equal(surface.status, 200);
+    assert.equal(((await surface.json()) as { modelProviderConfigured?: boolean }).modelProviderConfigured, true);
+  } finally {
+    await srv.close();
+  }
+});
+
 test("surface-config respects an admin-disabled environment provider", async () => {
   const srv = start({ anthropicApiKey: "deployment-anthropic-key" });
   try {
